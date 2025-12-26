@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDP技术系列 - Bitmap存储解决方案</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧导航栏 -->
+        <nav class="sidebar">
+            <div class="nav-header">
+                <h3>导航菜单</h3>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#home" class="nav-link active">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#tech-articles" class="nav-link">技术文章</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#about" class="nav-link">关于我们</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#contact" class="nav-link">联系方式</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- 中间内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>CDP技术系列（一）：使用bitmap存储数十亿用户ID的标签或群体</h1>
+                <div class="article-meta">
+                    <span class="author">作者：黎宇飞</span>
+                    <span class="date"></span>
+                </div>
+            </header>
+
+            <article class="article-content">
+                <section class="section">
+                    <h2>背景与挑战</h2>
+                    <p>CDP系统中存在大量用户ID集合组成的标签和群体，目前已有几千+标签，群体2W+，数据量达到亿级别甚至数十亿+。</p>
+                </section>
+
+                <section class="section">
+                    <h2>核心问题</h2>
+                    <p>传统文本文件存储方式空间消耗巨大：1000W用户ID需150M空间，40亿群体达60G。加上标签数据，存储空间不可接受。</p>
+                </section>
+
+                <section class="section">
+                    <h2>解决方案：RoaringBitmap技术</h2>
+                    <div class="solution-list">
+                        <div class="solution-item">
+                            <h3>1. Bitmap基础思想</h3>
+                            <p>用bit位唯一标记数值，大幅节省存储空间</p>
+                        </div>
+                        <div class="solution-item">
+                            <h3>2. 用户ID编码</h3>
+                            <p>将字符串ID映射为唯一offset偏移量</p>
+                        </div>
+                        <div class="solution-item">
+                            <h3>3. RoaringBitmap压缩</h3>
+                            <p>解决Java BitSet的32位限制和稀疏数据空间浪费问题</p>
+                        </div>
+                        <div class="solution-item">
+                            <h3>4. 64位支持</h3>
+                            <p>使用Roaring64NavigableMap处理超过2^32的ID池</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>技术实现</h2>
+                    <ul class="tech-list">
+                        <li>高低位分桶存储（高16位/32位作为桶编号，低16位/32位作为数据位）</li>
+                        <li>三种Container实现：ArrayContainer、BitmapContainer、RunContainer</li>
+                        <li>支持高效的交并差运算，便于标签和群体组合计算</li>
+                    </ul>
+                </section>
+
+                <section class="section">
+                    <h2>应用效果</h2>
+                    <p>目前CDP画像的标签和群体均采用RoaringBitmap存储，显著降低了存储成本并提升了计算效率。</p>
+                </section>
+            </article>
+        </main>
+
+        <!-- 右侧嵌入区域 -->
+        <aside class="embed-section">
+            <div class="embed-header">
+                <h3>智能助手</h3>
+            </div>
+            <div class="embed-content">
+                <iframe 
+                    src="https://joyagent.jd.com/chat/25678?version=cea771de6c4e4b628de541df15f35804" 
+                    width="100%" 
+                    height="600" 
+                    frameborder="0"
+                    title="JoyAgent聊天界面"
+                    sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+                ></iframe>
+            </div>
+        </aside>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
